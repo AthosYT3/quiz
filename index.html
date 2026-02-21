@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Desafio Free Fire – Quiz</title>
+	<style>
+		* { box-sizing: border-box; margin: 0; padding: 0; }
+
+		body {
+			min-height: 100vh;
+			background: #0a0a0a;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-family: 'Segoe UI', sans-serif;
+			background-image: radial-gradient(ellipse at top, #1a0a00 0%, #0a0a0a 70%);
+		}
+
+		.container { width: 100%; max-width: 480px; padding: 20px; }
+
+		.card {
+			background: linear-gradient(145deg, #1c1c1c, #111);
+			border: 1px solid #ff6a00;
+			border-radius: 16px;
+			padding: 32px 28px;
+			box-shadow: 0 0 40px rgba(255, 106, 0, 0.2);
+			text-align: center;
+		}
+
+		.logo {
+			font-size: 13px;
+			font-weight: 700;
+			letter-spacing: 3px;
+			color: #ff6a00;
+			text-transform: uppercase;
+			margin-bottom: 6px;
+		}
+
+		h1 { font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+		.subtitle { font-size: 13px; color: #888; margin-bottom: 24px; }
+
+		.progress-wrap {
+			background: #2a2a2a;
+			border-radius: 99px;
+			height: 6px;
+			margin-bottom: 20px;
+			overflow: hidden;
+		}
+		.progress-bar {
+			height: 100%;
+			background: linear-gradient(90deg, #ff6a00, #ffb347);
+			border-radius: 99px;
+			transition: width 0.4s ease;
+		}
+
+		.step-label { font-size: 12px; color: #555; margin-bottom: 14px; }
+
+		.question {
+			font-size: 17px;
+			font-weight: 600;
+			color: #f0f0f0;
+			margin-bottom: 22px;
+			line-height: 1.5;
+		}
+
+		.options { display: flex; flex-direction: column; gap: 10px; }
+
+		.option-btn {
+			background: #222;
+			border: 1.5px solid #333;
+			border-radius: 10px;
+			padding: 13px 16px;
+			color: #ccc;
+			font-size: 15px;
+			cursor: pointer;
+			text-align: left;
+			transition: all 0.2s;
+		}
+		.option-btn:hover { border-color: #ff6a00; color: #fff; background: #2a1500; }
+		.option-btn.correct { border-color: #00c853; background: #00311a; color: #00e676; }
+		.option-btn.wrong   { border-color: #d50000; background: #2a0000; color: #ff5252; }
+		.option-btn:disabled { cursor: not-allowed; }
+
+		#result-screen { display: none; }
+		.result-icon { font-size: 56px; margin-bottom: 12px; }
+		.result-title { font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 8px; }
+		.result-msg { font-size: 14px; color: #aaa; margin-bottom: 24px; line-height: 1.6; }
+
+		.score-badge {
+			display: inline-block;
+			background: linear-gradient(135deg, #ff6a00, #ee0979);
+			border-radius: 99px;
+			padding: 6px 22px;
+			font-size: 16px;
+			font-weight: 700;
+			color: #fff;
+			margin-bottom: 28px;
+		}
+
+		.cta-btn {
+			display: block;
+			width: 100%;
+			padding: 15px;
+			border: none;
+			border-radius: 10px;
+			background: linear-gradient(90deg, #ff6a00, #ff9a00);
+			color: #fff;
+			font-size: 16px;
+			font-weight: 700;
+			cursor: pointer;
+			text-decoration: none;
+			transition: opacity 0.2s;
+			box-shadow: 0 4px 20px rgba(255, 106, 0, 0.4);
+		}
+		.cta-btn:hover { opacity: 0.88; }
+
+		.redirect-msg { margin-top: 14px; font-size: 12px; color: #555; }
+		.countdown { color: #ff6a00; font-weight: 700; }
+	</style>
+</head>
+
+<body>
+<div class="container">
+	<div class="card">
+
+		<!-- QUIZ -->
+		<div id="quiz-screen">
+			<div class="logo">🔥 Free Fire</div>
+			<h1>Desafio do Sobrevivente</h1>
+			<p class="subtitle">Responda e ganhe sua recompensa especial!</p>
+
+			<div class="progress-wrap">
+				<div class="progress-bar" id="progress-bar" style="width:0%"></div>
+			</div>
+			<div class="step-label" id="step-label">Pergunta 1 de 4</div>
+			<div class="question" id="question-text"></div>
+			<div class="options" id="options-wrap"></div>
+		</div>
+
+		<!-- RESULTADO -->
+		<div id="result-screen">
+			<div class="result-icon" id="result-icon">🏆</div>
+			<div class="result-title" id="result-title">Parabéns, Sobrevivente!</div>
+			<p class="result-msg" id="result-msg">Você provou que é um verdadeiro jogador de Free Fire. Sua recompensa está esperando!</p>
+			<div class="score-badge" id="score-badge">4 de 4 acertos</div>
+			<a href="loja/loja.html" class="cta-btn">🎁 Resgatar Recompensa Agora</a>
+			<p class="redirect-msg">Redirecionando em <span class="countdown" id="countdown">5</span>s...</p>
+		</div>
+
+	</div>
+</div>
+
+<script>
+	var questions = [
+		{
+			q: "Qual é o tamanho máximo de um esquadrão no modo padrão do Free Fire?",
+			options: ["2 jogadores", "3 jogadores", "4 jogadores", "5 jogadores"],
+			correct: 2
+		},
+		{
+			q: "Qual item é usado para recuperar pontos de vida no Free Fire?",
+			options: ["Colete", "Kit Médico", "Mochila", "Capacete"],
+			correct: 1
+		},
+		{
+			q: "Como se chama a moeda premium do Free Fire?",
+			options: ["Coins", "Gemas", "Diamantes", "Tokens"],
+			correct: 2
+		},
+		{
+			q: "O que significa 'Booyah!' no Free Fire?",
+			options: ["Início de partida", "Vitória! Você venceu!", "Eliminação de inimigo", "Zona segura"],
+			correct: 1
+		}
+	];
+
+	var current = 0, score = 0;
+
+	function loadQuestion() {
+		var q = questions[current];
+		document.getElementById("question-text").textContent = q.q;
+		document.getElementById("step-label").textContent = "Pergunta " + (current + 1) + " de " + questions.length;
+		document.getElementById("progress-bar").style.width = ((current / questions.length) * 100) + "%";
+
+		var wrap = document.getElementById("options-wrap");
+		wrap.innerHTML = "";
+		q.options.forEach(function(opt, i) {
+			var btn = document.createElement("button");
+			btn.className = "option-btn";
+			btn.textContent = opt;
+			btn.onclick = function() { answer(i, btn); };
+			wrap.appendChild(btn);
+		});
+	}
+
+	function answer(index, btn) {
+		var q = questions[current];
+		var allBtns = document.querySelectorAll(".option-btn");
+		allBtns.forEach(function(b) { b.disabled = true; });
+
+		if (index === q.correct) {
+			btn.classList.add("correct");
+			score++;
+		} else {
+			btn.classList.add("wrong");
+			allBtns[q.correct].classList.add("correct");
+		}
+
+		setTimeout(function() {
+			current++;
+			if (current < questions.length) { loadQuestion(); }
+			else { showResult(); }
+		}, 900);
+	}
+
+	function showResult() {
+		document.getElementById("progress-bar").style.width = "100%";
+		document.getElementById("quiz-screen").style.display = "none";
+		document.getElementById("result-screen").style.display = "block";
+
+		var pct = score / questions.length;
+		if (pct === 1) {
+			document.getElementById("result-icon").textContent = "🏆";
+			document.getElementById("result-title").textContent = "Incrível, Lenda do Free Fire!";
+			document.getElementById("result-msg").textContent = "Acertou tudo! Você é um verdadeiro sobrevivente. Sua recompensa exclusiva está liberada!";
+		} else if (pct >= 0.5) {
+			document.getElementById("result-icon").textContent = "🎯";
+			document.getElementById("result-title").textContent = "Muito Bem, Sobrevivente!";
+			document.getElementById("result-msg").textContent = "Bom desempenho! Você passou no desafio. Confira sua recompensa especial abaixo.";
+		} else {
+			document.getElementById("result-icon").textContent = "💪";
+			document.getElementById("result-title").textContent = "Continue Treinando!";
+			document.getElementById("result-msg").textContent = "Nem todos chegam ao topo na primeira vez. Mas sua recompensa ainda está disponível!";
+		}
+
+		document.getElementById("score-badge").textContent = score + " de " + questions.length + " acertos";
+
+		var secs = 5;
+		var timer = setInterval(function() {
+			secs--;
+			document.getElementById("countdown").textContent = secs;
+			if (secs <= 0) {
+				clearInterval(timer);
+				window.location.href = "loja/loja.html";
+			}
+		}, 1000);
+	}
+
+	loadQuestion();
+</script>
+
+</body>
+
+</html>
+
+
